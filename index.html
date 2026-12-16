@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Розвідка дистанції — Спортивний туризм</title>
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Верхня панель керування -->
+  <header class="hud-top">
+    <div class="title-box">
+      <h1 id="venue-title">Спортзал №1 • Дистанція III класу</h1>
+      <span id="status-badge" class="badge">Демо-макет залу</span>
+    </div>
+
+    <div class="controls-bar">
+      <button id="btn-mode" class="btn" title="Перемкнути ходьбу / вільний політ">
+        🚶 Режим: Пішохід
+      </button>
+      <button id="btn-coord" class="btn" title="Клікніть по 3D-сцені, щоб дізнатися координати ТО">
+        📍 Координати: ВИМК
+      </button>
+      <button id="btn-help" class="btn">?</button>
+    </div>
+  </header>
+
+  <!-- Список етапів та точок опори -->
+  <aside class="hud-sidebar">
+    <div class="sidebar-header">Етапи та точки опори</div>
+    <ul id="waypoints-list"></ul>
+  </aside>
+
+  <!-- Картка опису обраної точки опори -->
+  <div id="info-card" class="info-card hidden">
+    <button id="close-card" class="close-btn">&times;</button>
+    <div id="card-tag" class="card-tag">ТО-1</div>
+    <h2 id="card-title">Назва етапу</h2>
+    <p id="card-desc">Опис умов проходження етапу.</p>
+    <div id="card-meta" class="card-meta"></div>
+  </div>
+
+  <!-- Вивід скопійованих координат для налаштування -->
+  <div id="coord-toast" class="coord-toast hidden"></div>
+
+  <!-- Підказка керування -->
+  <div id="help-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>Керування на дистанції</h2>
+      <ul>
+        <li><strong>ПК:</strong> клікніть по залу для огляду мишею, рух — <code>W A S D</code> або стрілки. <code>Esc</code> — повернути курсор.</li>
+        <li><strong>Режим польоту:</strong> <code>Space</code> — вгору, <code>Shift</code> — вниз (щоб оглянути верхні ферми).</li>
+        <li><strong>Телефон:</strong> лівий джойстик — ходьба, свайп правою частиною екрана — поворот камери.</li>
+        <li><strong>Точки опори:</strong> натисніть на кольорову сферу в залі або виберіть етап у меню зліва.</li>
+      </ul>
+      <button id="close-help" class="btn btn-primary">Зрозуміло</button>
+    </div>
+  </div>
+
+  <!-- Сенсорний джойстик для смартфонів -->
+  <div id="joystick-zone" class="joystick-zone">
+    <div id="joystick-stick" class="joystick-stick"></div>
+  </div>
+
+  <script type="module" src="main.js"></script>
+</body>
+</html>
