@@ -8,8 +8,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
   </script>
@@ -20,8 +20,11 @@
   <!-- Верхня панель керування -->
   <header class="hud-top">
     <div class="title-box">
-      <h1 id="venue-title">Спортзал №1 • Дистанція III класу</h1>
-      <span id="status-badge" class="badge">Демо-макет залу</span>
+      <div class="venue-row">
+        <h1 id="venue-title">Ніжин, Ніжинська гімназія №3</h1>
+        <select id="gym-select" class="gym-select" title="Обрати зал"></select>
+      </div>
+      <span id="status-badge" class="badge">Завантаження скану...</span>
     </div>
 
     <div class="controls-bar">
@@ -58,7 +61,7 @@
     <div class="modal-content">
       <h2>Керування на дистанції</h2>
       <ul>
-        <li><strong>ПК:</strong> клікніть по залу для огляду мишею, рух — <code>W A S D</code> або стрілки. <code>Esc</code> — повернути курсор.</li>
+        <li><strong>ПК:</strong> затисніть ліву кнопку миші та крутіть для огляду, рух — <code>W A S D</code> або стрілки.</li>
         <li><strong>Режим польоту:</strong> <code>Space</code> — вгору, <code>Shift</code> — вниз (щоб оглянути верхні ферми).</li>
         <li><strong>Телефон:</strong> лівий джойстик — ходьба, свайп правою частиною екрана — поворот камери.</li>
         <li><strong>Точки опори:</strong> натисніть на кольорову сферу в залі або виберіть етап у меню зліва.</li>

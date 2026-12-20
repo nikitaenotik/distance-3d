@@ -2,61 +2,46 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 // ==========================================
-// 1. КОНФІГУРАЦІЯ ДИСТАНЦІЇ (РЕДАГУЙ ТУТ)
+// 1. БАЗА ЗАЛІВ (ДОДАВАЙ НОВІ ЗАЛИ СЮДИ)
 // ==========================================
-const CONFIG = {
-  venueTitle: 'Спортзал №1 • Дистанція III класу',
-  // Коли відскануєш зал у Scaniverse, збережи файл у папку models/gym.glb
-  // і зміни modelPath: './models/gym.glb'
-  modelPath: null,
-  modelScale: 1,
-  eyeHeight: 1.75, // Висота очей учасника (м)
-  walkSpeed: 5.5,
-
-  // Точки опори та етапи (координати [x, y, z] легко брати через кнопку "Координати")
-  waypoints: [
-    {
-      id: 'start',
-      tag: 'СТАРТ',
-      title: 'Зона старту та маркування спорядження',
-      desc: 'Перевірка ІСС, касок та вусів самостраховки. Вхід у робочу зону строго за сигналом судді.',
-      meta: 'КВ етапу: 2 хв • Обмеження: не заступати за червону лінію',
-      color: '#22c55e',
-      pos: [0, 1.5, 9],
-      camPos: [0, 1.75, 12]
-    },
-    {
-      id: 'to1',
-      tag: 'ТО-1 • Етап 1',
-      title: 'Підйом по скельній стінці з верхньою страховкою',
-      desc: 'Суддівський карабін закріплений на фермі (висота 6.2 м). Зачепи дозволені тільки в межах зеленого сектора.',
-      meta: 'Висота ТО: 6.2 м • Організація ВКС учасниками',
-      color: '#f97316',
-      pos: [-5.5, 4.2, 2],
-      camPos: [-2, 1.75, 5]
-    },
-    {
-      id: 'to2',
-      tag: 'ТО-2 • Етап 2',
-      title: 'Навісна переправа через умовну річку',
-      desc: 'Початок переправи з балкона/ферми. Обов’язковий супровід та фіксація на цільовому березі перед зняттям з перила.',
-      meta: 'Довжина прольоту: 14 м • Діаметр мотузки: 10 мм',
-      color: '#38bdf8',
-      pos: [0, 5.5, -2],
-      camPos: [-4, 2.2, 2]
-    },
-    {
-      id: 'to3',
-      tag: 'ТО-3 • Етап 3',
-      title: 'Спуск по схилу (дюльфер) із самостраховкою',
-      desc: 'Суддівська станція на верхній балці. Приземлення строго в зону мату №2 без виходу за обмежувач.',
-      meta: 'Висота спуску: 5.8 м • Прусик / Shunt обов’язковий',
-      color: '#eab308',
-      pos: [6, 4.5, -5],
-      camPos: [3, 1.75, -1]
-    }
-  ]
-};
+const GYMS = [
+  {
+    id: 'nizhyn-gym-3',
+    name: 'Ніжин, Ніжинська гімназія №3',
+    modelPath: './models/nizhyn.glb', // якщо файл називається інакше — зміни назву тут
+    modelScale: 1,
+    startPos: [0, 1.75, 4], // стартова точка камери [x, y, z]
+    eyeHeight: 1.75,
+    walkSpeed: 5.5,
+    waypoints: [
+      // Приклад — пізніше розставиш свої через кнопку "Координати"
+      // {
+      //   id: 'to1',
+      //   tag: 'ТО-1 • Етап 1',
+      //   title: 'Назва етапу',
+      //   desc: 'Опис умов проходження.',
+      //   meta: 'Висота ТО: ...',
+      //   color: '#f97316',
+      //   pos: [0, 2.5, 0],
+      //   camPos: [0, 1.75, 3]
+      // }
+    ]
+  }
+  // Щоб додати ще один зал, розкоментуй та скопіюй блок нижче:
+  /*
+  ,
+  {
+    id: 'other-gym',
+    name: 'Місто, Назва іншого залу',
+    modelPath: './models/other-gym.glb',
+    modelScale: 1,
+    startPos: [0, 1.75, 4],
+    eyeHeight: 1.75,
+    walkSpeed: 5.5,
+    waypoints: []
+  }
+  */
+];
 
 // ==========================================
 // 2. ІНІЦІАЛІЗАЦІЯ СЦЕНИ ТА КАМЕРИ
@@ -64,10 +49,9 @@ const CONFIG = {
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x161e29);
-scene.fog = new THREE.Fog(0x161e29, 25, 65);
+scene.fog = new THREE.Fog(0x161e29, 30, 80);
 
-const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 150);
-camera.position.set(0, CONFIG.eyeHeight, 13);
+const camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
 camera.rotation.order = 'YXZ';
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -76,138 +60,141 @@ renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 container.appendChild(renderer.domElement);
 
-// Освітлення
-const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 1.1);
+// Освітлення (рівномірне, щоб добре було видно текстури скану)
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x475569, 1.4);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+const dirLight = new THREE.DirectionalLight(0xffffff, 1.1);
 dirLight.position.set(8, 16, 10);
-dirLight.castShadow = true;
 scene.add(dirLight);
 
 // ==========================================
-// 3. ЗАВАНТАЖЕННЯ СКАНУ АБО ДЕМО-ЗАЛУ
+// 3. ЗАВАНТАЖЕННЯ ЗАЛІВ ТА ПЕРЕМИКАННЯ
 // ==========================================
-const worldObjects = [];
+const loader = new GLTFLoader();
+let currentGym = GYMS[0];
+let currentModel = null;
+let worldObjects = [];
+let markerMeshes = [];
 
-function buildDemoGym() {
-  const gymGroup = new THREE.Group();
-
-  // Підлога залу (24 x 30 м)
-  const floorMat = new THREE.MeshStandardMaterial({ color: 0x3b4a5e, roughness: 0.8 });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 30), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  gymGroup.add(floor);
-
-  // Розмітка та сітка для відчуття масштабу (крок 1 метр)
-  const grid = new THREE.GridHelper(24, 24, 0x64748b, 0x475569);
-  grid.position.y = 0.01;
-  gymGroup.add(grid);
-
-  // Стіни
-  const wallMat = new THREE.MeshStandardMaterial({ color: 0x263140, roughness: 0.9 });
-  const backWall = new THREE.Mesh(new THREE.BoxGeometry(24, 9, 0.3), wallMat);
-  backWall.position.set(0, 4.5, -15);
-  gymGroup.add(backWall);
-
-  const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 9, 30), wallMat);
-  leftWall.position.set(-12, 4.5, 0);
-  gymGroup.add(leftWall);
-
-  const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 9, 30), wallMat);
-  rightWall.position.set(12, 4.5, 0);
-  gymGroup.add(rightWall);
-
-  // Стельові ферми для підвісу етапів
-  const trussMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5, roughness: 0.4 });
-  for (let z = -10; z <= 10; z += 5) {
-    const truss = new THREE.Mesh(new THREE.BoxGeometry(23.6, 0.45, 0.35), trussMat);
-    truss.position.set(0, 7.8, z);
-    gymGroup.add(truss);
-  }
-
-  // Скеледромний щит біля ТО-1
-  const climbWall = new THREE.Mesh(
-    new THREE.BoxGeometry(0.4, 6.5, 5),
-    new THREE.MeshStandardMaterial({ color: 0x475569 })
-  );
-  climbWall.position.set(-6.2, 3.25, 2);
-  gymGroup.add(climbWall);
-
-  // Гімнастичні мати
-  const matMaterial = new THREE.MeshStandardMaterial({ color: 0x1d4ed8 });
-  const mat1 = new THREE.Mesh(new THREE.BoxGeometry(3, 0.25, 4), matMaterial);
-  mat1.position.set(-4.5, 0.125, 2);
-  gymGroup.add(mat1);
-
-  const mat2 = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.25, 3.5), matMaterial);
-  mat2.position.set(6, 0.125, -5);
-  gymGroup.add(mat2);
-
-  // Умовна натягнута мотузка переправи
-  const ropePoints = [new THREE.Vector3(-5.5, 5.5, -2), new THREE.Vector3(6, 5.5, -2)];
-  const ropeGeo = new THREE.BufferGeometry().setFromPoints(ropePoints);
-  const rope = new THREE.Line(ropeGeo, new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
-  gymGroup.add(rope);
-
-  scene.add(gymGroup);
-  worldObjects.push(gymGroup);
-}
-
-if (CONFIG.modelPath) {
-  const loader = new GLTFLoader();
-  document.getElementById('status-badge').textContent = 'Завантаження 3D-скану...';
-  loader.load(
-    CONFIG.modelPath,
-    (gltf) => {
-      const model = gltf.scene;
-      model.scale.setScalar(CONFIG.modelScale);
-      scene.add(model);
-      worldObjects.push(model);
-      document.getElementById('status-badge').textContent = 'Реальний скан залу';
-    },
-    undefined,
-    (err) => {
-      console.error('Помилка завантаження моделі:', err);
-      buildDemoGym();
-    }
-  );
-} else {
-  buildDemoGym();
-}
-
-// ==========================================
-// 4. ІНТЕРАКТИВНІ МАРКЕРИ ТОЧОК ОПОРИ (ТО)
-// ==========================================
-const markerMeshes = [];
+const gymSelect = document.getElementById('gym-select');
+const venueTitle = document.getElementById('venue-title');
+const statusBadge = document.getElementById('status-badge');
 const listEl = document.getElementById('waypoints-list');
 
-CONFIG.waypoints.forEach((wp) => {
-  // 3D-сфера на точці опори
-  const geo = new THREE.SphereGeometry(0.28, 20, 20);
-  const mat = new THREE.MeshStandardMaterial({
-    color: wp.color,
-    emissive: wp.color,
-    emissiveIntensity: 0.45
-  });
-  const mesh = new THREE.Mesh(geo, mat);
-  mesh.position.set(...wp.pos);
-  mesh.userData.waypoint = wp;
-  scene.add(mesh);
-  markerMeshes.push(mesh);
-
-  // Пункт у бічному меню
-  const li = document.createElement('li');
-  li.innerHTML = `<span class="dot" style="background:${wp.color}"></span><span><strong>${wp.tag}</strong> — ${wp.title}</span>`;
-  li.addEventListener('click', () => focusWaypoint(wp));
-  listEl.appendChild(li);
+// Заповнюємо випадаючий список залами
+GYMS.forEach((gym) => {
+  const option = document.createElement('option');
+  option.value = gym.id;
+  option.textContent = gym.name;
+  gymSelect.appendChild(option);
 });
 
-function focusWaypoint(wp) {
-  if (wp.camPos) {
-    camera.position.set(...wp.camPos);
+gymSelect.addEventListener('change', (e) => {
+  const selected = GYMS.find((g) => g.id === e.target.value);
+  if (selected) loadGym(selected);
+});
+
+function setBadge(text, type = '') {
+  statusBadge.textContent = text;
+  statusBadge.className = 'badge' + (type ? ` ${type}` : '');
+}
+
+function clearCurrentScene() {
+  if (currentModel) {
+    scene.remove(currentModel);
+    currentModel.traverse((child) => {
+      if (child.isMesh) {
+        child.geometry?.dispose();
+        if (Array.isArray(child.material)) {
+          child.material.forEach((m) => m.dispose());
+        } else {
+          child.material?.dispose();
+        }
+      }
+    });
+    currentModel = null;
   }
+
+  markerMeshes.forEach((m) => {
+    scene.remove(m);
+    m.geometry?.dispose();
+    m.material?.dispose();
+  });
+  markerMeshes = [];
+  worldObjects = [];
+  listEl.innerHTML = '';
+  document.getElementById('info-card').classList.add('hidden');
+}
+
+function renderWaypoints(waypoints) {
+  if (!waypoints || waypoints.length === 0) {
+    const emptyLi = document.createElement('li');
+    emptyLi.style.color = '#94a3b8';
+    emptyLi.style.cursor = 'default';
+    emptyLi.textContent = 'Точки опори ще не додані';
+    listEl.appendChild(emptyLi);
+    return;
+  }
+
+  waypoints.forEach((wp) => {
+    const geo = new THREE.SphereGeometry(0.22, 20, 20);
+    const mat = new THREE.MeshStandardMaterial({
+      color: wp.color,
+      emissive: wp.color,
+      emissiveIntensity: 0.45
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(...wp.pos);
+    mesh.userData.waypoint = wp;
+    scene.add(mesh);
+    markerMeshes.push(mesh);
+
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="dot" style="background:${wp.color}"></span><span><strong>${wp.tag}</strong> — ${wp.title}</span>`;
+    li.addEventListener('click', () => focusWaypoint(wp));
+    listEl.appendChild(li);
+  });
+}
+
+function loadGym(gym) {
+  clearCurrentScene();
+  currentGym = gym;
+  venueTitle.textContent = gym.name;
+  gymSelect.value = gym.id;
+  setBadge('Завантаження 3D-скану...');
+
+  camera.position.set(...(gym.startPos || [0, 1.75, 4]));
+  camera.rotation.set(0, 0, 0);
+
+  renderWaypoints(gym.waypoints);
+
+  loader.load(
+    gym.modelPath,
+    (gltf) => {
+      const model = gltf.scene;
+      model.scale.setScalar(gym.modelScale || 1);
+      scene.add(model);
+      currentModel = model;
+      worldObjects.push(model);
+
+      setBadge('Скан завантажено', 'ok');
+    },
+    (xhr) => {
+      if (xhr.total > 0) {
+        const pct = Math.round((xhr.loaded / xhr.total) * 100);
+        setBadge(`Завантаження: ${pct}%`);
+      }
+    },
+    (err) => {
+      console.error('Помилка завантаження моделі:', err);
+      setBadge(`Файл не знайдено: ${gym.modelPath}`, 'error');
+    }
+  );
+}
+
+function focusWaypoint(wp) {
+  if (wp.camPos) camera.position.set(...wp.camPos);
   camera.lookAt(new THREE.Vector3(...wp.pos));
   showInfoCard(wp);
 }
@@ -225,8 +212,11 @@ document.getElementById('close-card').addEventListener('click', () => {
   document.getElementById('info-card').classList.add('hidden');
 });
 
+// Завантажуємо перший зал зі списку (Ніжин, Ніжинська гімназія №3)
+loadGym(GYMS[0]);
+
 // ==========================================
-// 5. КЕРУВАННЯ РУХОМ (ПК + СМАРТФОН)
+// 4. КЕРУВАННЯ РУХОМ (ПК + СМАРТФОН)
 // ==========================================
 const keys = {};
 let isFlyMode = false;
@@ -238,7 +228,6 @@ const joyInput = { x: 0, y: 0 };
 window.addEventListener('keydown', (e) => { keys[e.code] = true; });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
-// Огляд мишею (утримуючи ліву кнопку або через PointerLock)
 renderer.domElement.addEventListener('mousedown', (e) => {
   if (e.button === 0) {
     isDraggingMouse = true;
@@ -258,7 +247,6 @@ window.addEventListener('mousemove', (e) => {
   camera.rotation.x = Math.max(-Math.PI / 2.1, Math.min(Math.PI / 2.1, camera.rotation.x - dy * 0.0035));
 });
 
-// Сенсорний поворот камери пальцем
 let lookTouchId = null;
 let prevTouch = { x: 0, y: 0 };
 
@@ -289,7 +277,6 @@ renderer.domElement.addEventListener('touchend', (e) => {
   }
 });
 
-// Сенсорний джойстик ходьби
 const joyZone = document.getElementById('joystick-zone');
 const joyStick = document.getElementById('joystick-stick');
 
@@ -320,7 +307,7 @@ joyZone.addEventListener('touchend', () => {
 });
 
 // ==========================================
-// 6. КЛІК ПО ТОЧКАХ ОПОРИ ТА РЕЖИМ КООРДИНАТ
+// 5. КЛІК ПО ТОЧКАХ ОПОРИ ТА РЕЖИМ КООРДИНАТ
 // ==========================================
 const raycaster = new THREE.Raycaster();
 const pointer = new THREE.Vector2();
@@ -331,14 +318,12 @@ renderer.domElement.addEventListener('pointerdown', (e) => {
 });
 
 renderer.domElement.addEventListener('pointerup', (e) => {
-  // Ігноруємо, якщо це було перетягування камери
   if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
 
   pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
   pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
   raycaster.setFromCamera(pointer, camera);
 
-  // Режим отримання координат для розмітки нових ТО
   if (isCoordMode) {
     const hits = raycaster.intersectObjects(worldObjects, true);
     if (hits.length > 0) {
@@ -353,20 +338,18 @@ renderer.domElement.addEventListener('pointerup', (e) => {
     return;
   }
 
-  // Перевірка кліку по маркеру ТО
   const markerHits = raycaster.intersectObjects(markerMeshes);
   if (markerHits.length > 0) {
     showInfoCard(markerHits[0].object.userData.waypoint);
   }
 });
 
-// Кнопки верхньої панелі
 const btnMode = document.getElementById('btn-mode');
 btnMode.addEventListener('click', () => {
   isFlyMode = !isFlyMode;
   btnMode.textContent = isFlyMode ? '🦅 Режим: Політ' : '🚶 Режим: Пішохід';
   btnMode.classList.toggle('active', isFlyMode);
-  if (!isFlyMode) camera.position.y = CONFIG.eyeHeight;
+  if (!isFlyMode) camera.position.y = currentGym.eyeHeight || 1.75;
 });
 
 const btnCoord = document.getElementById('btn-coord');
@@ -381,13 +364,14 @@ document.getElementById('btn-help').addEventListener('click', () => helpModal.cl
 document.getElementById('close-help').addEventListener('click', () => helpModal.classList.add('hidden'));
 
 // ==========================================
-// 7. ГОЛОВНИЙ ЦИКЛ РЕНДЕРУ
+// 6. ГОЛОВНИЙ ЦИКЛ РЕНДЕРУ
 // ==========================================
 const clock = new THREE.Clock();
 
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.1);
+  const speed = currentGym.walkSpeed || 5.5;
 
   const forward = new THREE.Vector3(0, 0, -1).applyAxisAngle(new THREE.Vector3(0, 1, 0), camera.rotation.y);
   const right = new THREE.Vector3(1, 0, 0).applyAxisAngle(new THREE.Vector3(0, 1, 0), camera.rotation.y);
@@ -395,17 +379,16 @@ function animate() {
   let moveForward = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - joyInput.y;
   let moveRight = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
 
-  camera.position.addScaledVector(forward, moveForward * CONFIG.walkSpeed * dt);
-  camera.position.addScaledVector(right, moveRight * CONFIG.walkSpeed * dt);
+  camera.position.addScaledVector(forward, moveForward * speed * dt);
+  camera.position.addScaledVector(right, moveRight * speed * dt);
 
   if (isFlyMode) {
     const moveUp = (keys['Space'] ? 1 : 0) - (keys['ShiftLeft'] || keys['ShiftRight'] ? 1 : 0);
-    camera.position.y += moveUp * CONFIG.walkSpeed * dt;
+    camera.position.y += moveUp * speed * dt;
   } else {
-    camera.position.y = CONFIG.eyeHeight;
+    camera.position.y = currentGym.eyeHeight || 1.75;
   }
 
-  // Легка пульсація маркерів ТО
   const pulse = 1 + Math.sin(clock.elapsedTime * 3.5) * 0.12;
   markerMeshes.forEach((m) => m.scale.setScalar(pulse));
 

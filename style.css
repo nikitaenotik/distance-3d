@@ -287,3 +287,35 @@ body, html {
     display: block;
   }
 }
+.venue-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.gym-select {
+  background: rgba(30, 41, 59, 0.95);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  max-width: 280px;
+}
+
+.gym-select:hover,
+.gym-select:focus {
+  border-color: #38bdf8;
+}
+
+.badge.error {
+  background: #dc2626;
+}
+
+.badge.ok {
+  background: #16a34a;
+}
